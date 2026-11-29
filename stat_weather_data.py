@@ -1,12 +1,11 @@
 import pandas as pd
 import requests
 import sqlite3
-import math
 from datetime import datetime, timedelta, timezone
 import csv
 import os
 from concurrent.futures import ThreadPoolExecutor
-import time
+
 
 
 
@@ -228,7 +227,30 @@ def append_weather_to_csv(route_id:int,csv_path: str = "waypoint_weather.csv",) 
 
     print(rows_written)
 
+import sqlite3
+import pandas as pd
 
+
+def csv_to_sqlite_table(csv_path: str = "waypoint_weather.csv",db_path: str = "sample.db",table_name: str = "waypoint_weather",) -> int:
+    """
+    Reads `csv_path` and atomically overwrites `table_name` inside `db_path`.
+    Returns the number of rows written.
+    """
+    df = pd.read_csv(csv_path)
+    temp_table = f"{table_name}_tmp"
+
+    with sqlite3.connect(db_path) as conn:
+        # 1. Write CSV contents to a temporary staging table
+        df.to_sql(temp_table, conn, if_exists="replace", index=False)
+
+        # 2. Atomically swap the staging table into the target table name
+        cursor = conn.cursor()
+        cursor.execute(f"DROP TABLE IF EXISTS {table_name};")
+        cursor.execute(f"ALTER TABLE {temp_table} RENAME TO {table_name};")
+        conn.commit()
+
+    return len(df)
 
 if __name__ == "__main__":
     append_weather_to_csv(route_id=91)
+    csv_to_sqlite_table()
