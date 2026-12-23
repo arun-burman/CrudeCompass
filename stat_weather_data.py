@@ -272,6 +272,6 @@ def csv_to_sqlite_table(csv_path: str = csv_path,db_path: str = db_path,table_na
 
 
 if __name__ == "__main__":
-    append_weather_to_csv(route_id=91)
+    append_weather_to_csv(route_id=91) #for now, fetch weather for route with route_id=91
     csv_to_sqlite_table()
  
